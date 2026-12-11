@@ -1,0 +1,9 @@
+{
+  "name": "Aanbiedingen AH · Lidl · Aldi · PLUS",
+  "short_name": "Aanbiedingen",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#00478f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

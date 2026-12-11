@@ -1,0 +1,15 @@
+{
+  "name": "aanbiedingen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Alle supermarktaanbiedingen van AH, Lidl, Aldi en PLUS op één plek",
+  "scripts": {
+    "scrape": "node scraper/scrape.mjs",
+    "test": "node scraper/test.mjs",
+    "serve": "npx --yes serve docs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

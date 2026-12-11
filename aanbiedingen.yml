@@ -1,0 +1,59 @@
+name: Aanbiedingen ophalen
+
+on:
+  schedule:
+    # Eén keer per dag, 's nachts rond 03:15 Nederlandse tijd (02:15 UTC).
+    # AH wordt niet hier opgehaald maar vanaf de Mac (zie map mac/).
+    - cron: '15 2 * * *'
+  workflow_dispatch: {}   # handmatig starten via het tabblad "Actions"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aanbiedingen
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installeren
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Testen
+        run: npm test
+
+      - name: Aanbiedingen ophalen
+        run: npm run scrape -- lidl aldi plus
+
+      - name: Foutinformatie bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foutinformatie
+          path: debug/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Opslaan
+        run: |
+          git config user.name "aanbiedingen-bot"
+          git config user.email "aanbiedingen-bot@users.noreply.github.com"
+          git add docs/data/aanbiedingen.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen"
+          else
+            git commit -m "Aanbiedingen bijgewerkt $(date -u +'%Y-%m-%d %H:%M')"
+            git pull --rebase
+            git push
+          fi
