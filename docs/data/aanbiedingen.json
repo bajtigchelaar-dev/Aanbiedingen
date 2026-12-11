@@ -1,5 +1,5 @@
 {
- "bijgewerkt": "2026-12-11T16:24:19.257Z",
+ "bijgewerkt": "2026-12-11T16:36:10.121Z",
  "categorieen": [
   {
    "id": "groente",
@@ -120,21 +120,21 @@
  "status": {
   "lidl": {
    "ok": true,
-   "aantal": 23,
-   "tijd": "2026-12-11T16:23:15.037Z",
-   "sec": 98
+   "aantal": 8,
+   "tijd": "2026-12-11T16:35:01.879Z",
+   "sec": 21
   },
   "aldi": {
    "ok": true,
    "aantal": 234,
-   "tijd": "2026-12-11T16:24:06.851Z",
-   "sec": 52
+   "tijd": "2026-12-11T16:35:55.096Z",
+   "sec": 53
   },
   "plus": {
    "ok": true,
    "aantal": 175,
-   "tijd": "2026-12-11T16:24:19.177Z",
-   "sec": 12
+   "tijd": "2026-12-11T16:36:10.048Z",
+   "sec": 15
   }
  },
  "offers": [
@@ -647,126 +647,6 @@
    "afdeling": "Baby, kind",
    "van": "2026-12-09",
    "tot": "2026-12-15"
-  },
-  {
-   "id": "2fc04718feaa",
-   "winkel": "lidl",
-   "titel": "HASBRO Gezelschapsspellen",
-   "korting": "-16%",
-   "prijs": 19.99,
-   "vanPrijs": "23.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp3c6e7b7875f8441c82c3965019030c55.jpg",
-   "link": "https://www.lidl.nl/p/hasbro-gezelschapsspellen/p100397597",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Speelgoed",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "c9ee9920b22f",
-   "winkel": "lidl",
-   "titel": "LEGO® CITY F1® displaytruck met Audi F1® racewagen - 60493",
-   "korting": "F1® displaytruck met Audi F1® racewagen - 60493 voor 29.99 EUR",
-   "prijs": 29.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp14a63b6032704bb9955b26c092951b46.png",
-   "link": "https://www.lidl.nl/p/lego-city-f1-displaytruck-met-audi-f1-racewagen-60493/p100414023",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Speelgoed",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "2095047e8478",
-   "winkel": "lidl",
-   "titel": "LUPILU® Air Power voetbal - Hoover bal",
-   "korting": "-33%",
-   "prijs": 3.99,
-   "vanPrijs": "5.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcpc6d1a132d98f4ba390083cb1ace04358.png",
-   "link": "https://www.lidl.nl/p/lupilu-air-power-voetbal-hoover-bal/p100409979",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Speelgoed",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "076ba63fbcac",
-   "winkel": "lidl",
-   "titel": "LUPILU® Bouwset",
-   "korting": "",
-   "prijs": 14.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcpc316d1e723f6438a8dca58c12462e083.png",
-   "link": "https://www.lidl.nl/p/lupilu-bouwset/p100412888",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Speelgoed",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "14fb23b9f997",
-   "winkel": "lidl",
-   "titel": "LUPILU® Bouwset bloemen",
-   "korting": "",
-   "prijs": 19.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp0e9f7357deb24c5fbc41f6277a7a3d3a.jpg",
-   "link": "https://www.lidl.nl/p/lupilu-bouwset-bloemen/p100410146",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Speelgoed",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "36f75d036e14",
-   "winkel": "lidl",
-   "titel": "LUPILU® Box met bouwstenen - Grote bouwset met auto & figuren",
-   "korting": "-18%",
-   "prijs": 12.99,
-   "vanPrijs": "15.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp9058f68246cd478d875f71570c4e5557.png",
-   "link": "https://www.lidl.nl/p/lupilu-box-met-bouwstenen-grote-bouwset-met-auto-figuren/p100413905?selectedAttr=P_FARBE%7Cblau",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Speelgoed",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "3c183fd7da5d",
-   "winkel": "lidl",
-   "titel": "LUPILU® Gebreid kinder vest van wol",
-   "korting": "-18%",
-   "prijs": 12.99,
-   "vanPrijs": "15.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp621606c629b14085ad9bf10c05503a73.jpg",
-   "link": "https://www.lidl.nl/p/lupilu-gebreid-kinder-vest-van-wol/p100412733?selectedAttr=P_FARBE%7Ckhaki",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Kinderkleding 2-8 jaar",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "e9f5bc7c8d60",
-   "winkel": "lidl",
-   "titel": "LUPILU® Kinder pyjama - Pluche",
-   "korting": "",
-   "prijs": 4.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp4ecf0aeeadd345e7b60c006ee14e75c8.png",
-   "link": "https://www.lidl.nl/p/lupilu-kinder-pyjama-pluche/p100412304?selectedAttr=P_FARBE%7Cbeige",
-   "categorie": "baby",
-   "afdeling": "Werelden van nood/Baby, kind & speelgoed/Kinderkleding 2-8 jaar",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
   },
   {
    "id": "770baa9b578f",
@@ -1427,21 +1307,6 @@
    "afdeling": "Diepvries",
    "van": "2026-12-09",
    "tot": "2026-12-15"
-  },
-  {
-   "id": "e258a18490f9",
-   "winkel": "lidl",
-   "titel": "Ciprus in sneeuwpopbeker",
-   "korting": "",
-   "prijs": 2.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcpa062f348005d4ffc8fc46f32b4d72529.png",
-   "link": "https://www.lidl.nl/p/ciprus-in-sneeuwpopbeker/p11499123",
-   "categorie": "diepvries",
-   "afdeling": "Werelden van nood/Eten en dichtbij voedsel/Diepvriesvoeding (Diepvriesvoeding)/IJs",
-   "van": "2026-12-10",
-   "tot": "2026-12-13"
   },
   {
    "id": "ec09bc15eee4",
@@ -3499,21 +3364,6 @@
    "tot": "2026-12-20"
   },
   {
-   "id": "ead503843651",
-   "winkel": "lidl",
-   "titel": "RUSSELL HOBBS Broodrooster Honeycomb 26061-56",
-   "korting": "Broodrooster Honeycomb 26061-56 voor 24.99 EUR",
-   "prijs": 24.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp7cf59b34179e4ad18e1e71fb6dae1ada.jpg",
-   "link": "https://www.lidl.nl/p/russell-hobbs-broodrooster-honeycomb-26061-56/p100400895",
-   "categorie": "huishouden",
-   "afdeling": "Werelden van nood/Keuken & Huishouden/Keukenapparatuur",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
    "id": "bf1d3a351e90",
    "winkel": "aldi",
    "titel": "SILAN Wasverzachter",
@@ -3527,81 +3377,6 @@
    "afdeling": "Weekend A merken voor ALDI prijzen",
    "van": "2026-12-11",
    "tot": "2026-12-13"
-  },
-  {
-   "id": "c05e9c5815af",
-   "winkel": "lidl",
-   "titel": "SILVERCREST® Elektrische siliconen warmtemat 250 W",
-   "korting": "-10%",
-   "prijs": 24.99,
-   "vanPrijs": "27.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp39182547438a412eae36be7c7a0da01b.jpg",
-   "link": "https://www.lidl.nl/p/silvercrest-elektrische-siliconen-warmtemat-250-w/p100406962",
-   "categorie": "huishouden",
-   "afdeling": "Werelden van nood/Keuken & Huishouden/Keukenapparatuur",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "7acaac68b7a6",
-   "winkel": "lidl",
-   "titel": "SILVERCREST® Gegoten aluminium serveerpan Ø 28 cm",
-   "korting": "",
-   "prijs": 22.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp198aa104e47846fcac3e96cb7b312945.jpg",
-   "link": "https://www.lidl.nl/p/silvercrest-gegoten-aluminium-serveerpan-o-28-cm/p100397298",
-   "categorie": "huishouden",
-   "afdeling": "Werelden van nood/Keuken & Huishouden/Koken & bakken",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "4a03372ed9ae",
-   "winkel": "lidl",
-   "titel": "SILVERCREST® Pizza-oven - 6 personen",
-   "korting": "",
-   "prijs": 59.99,
-   "vanPrijs": null,
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcpe057687a5857435091a166a22e61cb3b.png",
-   "link": "https://www.lidl.nl/p/silvercrest-pizza-oven-6-personen/p100414534",
-   "categorie": "huishouden",
-   "afdeling": "Werelden van nood/Keuken & Huishouden/Keukenapparatuur",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "ef43a7ad4e10",
-   "winkel": "lidl",
-   "titel": "SILVERCREST® Vacumeerfolie, 2 rollen, 28 x 300 cm",
-   "korting": "-16%",
-   "prijs": 4.99,
-   "vanPrijs": "5.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcp63e5c2459204463080d7e62dac8c91bb.png",
-   "link": "https://www.lidl.nl/p/silvercrest-vacumeerfolie-2-rollen-28-x-300-cm/p100411658",
-   "categorie": "huishouden",
-   "afdeling": "Werelden van nood/Keuken & Huishouden/Keukenapparatuur",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
-  },
-  {
-   "id": "35d26f7a22b6",
-   "winkel": "lidl",
-   "titel": "SILVERCREST® Vacumeerfolie, 3 rollen, 20 x 300 cm",
-   "korting": "-16%",
-   "prijs": 4.99,
-   "vanPrijs": "5.99",
-   "info": null,
-   "foto": "https://www.lidl.nl/assets/gcpb0ec6f8b65874885946db15df340c32f.png",
-   "link": "https://www.lidl.nl/p/silvercrest-vacumeerfolie-3-rollen-20-x-300-cm/p100411639",
-   "categorie": "huishouden",
-   "afdeling": "Werelden van nood/Keuken & Huishouden/Keukenapparatuur",
-   "van": "2026-12-10",
-   "tot": "2026-12-16"
   },
   {
    "id": "99d5e3715c1f",
