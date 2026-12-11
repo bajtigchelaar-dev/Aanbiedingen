@@ -134,24 +134,32 @@ async function scrapeAH(page) {
 
 async function scrapeLidl(page) {
   const js = await extractor('lidl');
-  const start = 'https://www.lidl.nl/c/aanbiedingen/a10008785';
-  await open(page, start);
-  // Andere actiepagina's ("vanaf MA 14/12", "vanaf DO 10/12") staan in het menu bovenaan.
-  const extra = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')]
-    .filter((a) => /vanaf\s+[a-z]{2}\s+\d{2}\/\d{2}/i.test(a.innerText))
-    .map((a) => a.href)
-    .filter((h) => /lidl\.nl\/c\//.test(h)))]);
-  const urls = [start, ...extra.filter((u) => !u.includes('a10008785'))].slice(0, 10);
-  const out = [];
-  for (const url of urls) {
-    if (url !== start) await open(page, url);
-    await clickLoadMore(page, /toon meer|meer producten/i, '.product-grid-box');
-    console.log(`  Lidl ${url}: ${await page.locator('.product-grid-box').count()} producten`);
-    await scrollAll(page, '.product-grid-box', { maxRounds: 15 });
-    const items = await page.evaluate(js);
-    out.push(...items);
+  // De levensmiddelen-aanbiedingen staan allemaal op deze pagina. De "vanaf …"-pagina's in het menu
+  // zijn non-food (speelgoed, huishouden, wintersport) en slaan we over.
+  await open(page, 'https://www.lidl.nl/c/aanbiedingen/a10008785');
+  const tiles = '.product-grid-box';
+  // De lijst toont eerst een paar producten; de knop "Toon meer" klapt de rest uit.
+  const expander = page.locator('button[data-masonry-grid-expander], button').filter({ hasText: /toon meer/i }).first();
+  for (let i = 0; i < 3; i++) {
+    if (!(await expander.count())) break;
+    if ((await expander.getAttribute('aria-expanded').catch(() => null)) === 'true') break;
+    const before = await page.locator(tiles).count();
+    await expander.scrollIntoViewIfNeeded().catch(() => {});
+    await expander.click({ timeout: 5000 }).catch(() => expander.evaluate((b) => b.click()).catch(() => {}));
+    await page.waitForFunction(([sel, n]) => document.querySelectorAll(sel).length > n, [tiles, before], { timeout: 10000 }).catch(() => {});
   }
-  return out;
+  // Rustig naar beneden scrollen: Lidl laadt de tegels pas als ze in beeld komen.
+  for (let i = 0; i < 60; i++) {
+    const done = await page.evaluate(() => {
+      window.scrollBy(0, 700);
+      return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
+    });
+    await sleep(500);
+    if (done) break;
+  }
+  await scrollAll(page, tiles, { maxRounds: 10 });
+  console.log(`  Lidl: ${await page.locator(tiles).count()} producten op de pagina`);
+  return page.evaluate(js);
 }
 
 async function scrapeAldi(page) {

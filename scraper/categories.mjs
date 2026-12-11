@@ -124,9 +124,9 @@ function byKeyword(title) {
 export function categorize({ store, title, section }) {
   const sec = norm(section);
   if (store === 'lidl' && sec.includes('/')) {
+    // Pad zonder voedingscategorie = non-food (speelgoed, kleding, gereedschap, enz.)
+    if (!/eten|voedsel|drank|voeding|reiniging|verzorging/.test(sec)) return 'nonfood';
     for (const [re, cat] of LIDL_PATH_RULES) if (re.test(sec)) return cat;
-    // Pad zonder voedingscategorie = non-food (kleding, gereedschap, enz.)
-    if (!/eten|voedsel|drank|voeding/.test(sec)) return byKeyword(title) || 'nonfood';
   }
   for (const [re, cat] of SECTION_RULES) {
     if (re.test(sec)) {
