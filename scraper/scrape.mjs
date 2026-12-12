@@ -138,27 +138,27 @@ async function scrapeLidl(page) {
   // zijn non-food (speelgoed, huishouden, wintersport) en slaan we over.
   await open(page, 'https://www.lidl.nl/c/aanbiedingen/a10008785');
   const tiles = '.product-grid-box';
-  // De lijst toont eerst een paar producten; de knop "Toon meer" klapt de rest uit.
-  const expander = page.locator('button[data-masonry-grid-expander], button').filter({ hasText: /toon meer/i }).first();
-  for (let i = 0; i < 3; i++) {
-    if (!(await expander.count())) break;
-    if ((await expander.getAttribute('aria-expanded').catch(() => null)) === 'true') break;
-    const before = await page.locator(tiles).count();
-    await expander.scrollIntoViewIfNeeded().catch(() => {});
-    await expander.click({ timeout: 5000 }).catch(() => expander.evaluate((b) => b.click()).catch(() => {}));
-    await page.waitForFunction(([sel, n]) => document.querySelectorAll(sel).length > n, [tiles, before], { timeout: 10000 }).catch(() => {});
-  }
-  // Rustig naar beneden scrollen: Lidl laadt de tegels pas als ze in beeld komen.
-  for (let i = 0; i < 60; i++) {
-    const done = await page.evaluate(() => {
-      window.scrollBy(0, 700);
+  // Lidl tekent de producttegels pas als ze in beeld komen. Daarom: bovenaan beginnen en
+  // rustig naar beneden scrollen (een sprong naar onderen slaat de tussenliggende tegels over).
+  const count = () => page.locator(tiles).count();
+  console.log(`  Lidl: ${await count()} producten bij openen`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(500);
+  let stable = 0;
+  let last = -1;
+  for (let i = 0; i < 120 && stable < 6; i++) {
+    const atBottom = await page.evaluate(() => {
+      window.scrollBy(0, 500);
       return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
     });
-    await sleep(500);
-    if (done) break;
+    await sleep(700);
+    const n = await count();
+    stable = atBottom && n === last ? stable + 1 : 0;
+    last = n;
   }
-  await scrollAll(page, tiles, { maxRounds: 10 });
   console.log(`  Lidl: ${await page.locator(tiles).count()} producten op de pagina`);
+  await mkdir(DEBUG_DIR, { recursive: true }).catch(() => {});
+  await page.screenshot({ path: path.join(DEBUG_DIR, 'lidl.png') }).catch(() => {});
   return page.evaluate(js);
 }
 
@@ -214,7 +214,10 @@ async function main() {
       console.log(`→ ${store}…`);
       const raw = await STORES[store](page);
       // Non-food (kleding, gereedschap, bloemen, enz.) laten we weg.
-      const offers = normalize(store, raw, today).filter((o) => o.categorie !== 'nonfood');
+      const all = normalize(store, raw, today);
+      const unknown = all.filter((o) => o.categorie === 'overig');
+      if (unknown.length) console.log(`  Niet in te delen (weggelaten): ${unknown.map((o) => o.titel).join('; ')}`);
+      const offers = all.filter((o) => o.categorie !== 'nonfood' && o.categorie !== 'overig');
       if (!offers.length) throw new Error('0 aanbiedingen gevonden (is de website veranderd?)');
       fresh[store] = offers;
       status[store] = { ok: true, aantal: offers.length, tijd: new Date().toISOString(), sec: Math.round((Date.now() - t0) / 1000) };
