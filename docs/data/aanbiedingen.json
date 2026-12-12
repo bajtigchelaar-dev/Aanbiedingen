@@ -1,5 +1,5 @@
 {
- "bijgewerkt": "2026-12-11T16:36:10.121Z",
+ "bijgewerkt": "2026-12-12T03:36:14.653Z",
  "categorieen": [
   {
    "id": "groente",
@@ -121,20 +121,20 @@
   "lidl": {
    "ok": true,
    "aantal": 8,
-   "tijd": "2026-12-11T16:35:01.879Z",
+   "tijd": "2026-12-12T03:35:08.013Z",
    "sec": 21
   },
   "aldi": {
    "ok": true,
    "aantal": 234,
-   "tijd": "2026-12-11T16:35:55.096Z",
-   "sec": 53
+   "tijd": "2026-12-12T03:36:01.868Z",
+   "sec": 54
   },
   "plus": {
    "ok": true,
-   "aantal": 175,
-   "tijd": "2026-12-11T16:36:10.048Z",
-   "sec": 15
+   "aantal": 174,
+   "tijd": "2026-12-12T03:36:14.603Z",
+   "sec": 13
   }
  },
  "offers": [
@@ -271,7 +271,7 @@
    "categorie": "alcohol",
    "afdeling": "Wijn, aperitieven",
    "van": "2026-12-09",
-   "tot": "2026-12-31"
+   "tot": "2026-12-29"
   },
   {
    "id": "2c665a83ddae",
@@ -4136,7 +4136,7 @@
    "prijs": 1.99,
    "vanPrijs": "2.65",
    "info": null,
-   "foto": "https://prd.an-pcm.com/dam/products/pds-asset-migration/1226140/nl/product_1226140_main_cms_1_nl_nl_goudse_geraspte_kaas_48_jong_belegen_cw01_2024.png?quality=95&format=webply&width=1440&height=1440&fit=bounds&canvas=1440%2C1440",
+   "foto": "https://prd.an-pcm.com/dam/products/Nederland/Producten/2026/WK50/Product_1226140_Main_CMS_2_nl_nl_goudse_geraspte_kaas_48_jong_belegen_CW01_2024.png?quality=95&format=webply&width=1440&height=1440&fit=bounds&canvas=1440%2C1440",
    "link": "https://www.aldi.nl/product/goudse-geraspte-kaas-48-jong-belegen-1226140.html",
    "categorie": "ontbijt",
    "afdeling": "Weekacties",
@@ -4166,7 +4166,7 @@
    "prijs": 2.79,
    "vanPrijs": "3.69",
    "info": null,
-   "foto": "https://prd.an-pcm.com/dam/products/Nederland/Aanbiedingen/2026/WK51/Product_1226114_Main_CMS_4_nl_nl_goudse_kaasplakken_48_jong_belegen_CW01_2024.png?quality=95&format=webply&width=1440&height=1440&fit=bounds&canvas=1440%2C1440",
+   "foto": "https://prd.an-pcm.com/dam/products/Nederland/Producten/2026/WK50/Product_1226114_Main_CMS_5_nl_nl_goudse_kaasplakken_48_jong_belegen_CW01_2024.png?quality=95&format=webply&width=1440&height=1440&fit=bounds&canvas=1440%2C1440",
    "link": "https://www.aldi.nl/product/goudse-kaasplakken-48-jong-belegen-1226114.html",
    "categorie": "ontbijt",
    "afdeling": "Weekacties",
@@ -5179,21 +5179,6 @@
    "tot": "2026-12-13"
   },
   {
-   "id": "ef31694397f9",
-   "winkel": "plus",
-   "titel": "Larnaudie Cuisse de canard",
-   "korting": "10 % korting",
-   "prijs": 17.99,
-   "vanPrijs": "19.99",
-   "info": null,
-   "foto": "https://images.ctfassets.net/s0lodsnpsezb/408615_M/7446b65658128aba245ccfb7ce6c2f4e/408615.png?w=240&h=240&fit=pad&fm=webp&q=85",
-   "link": "https://www.plus.nl/product/larnaudie-cuisse-de-canard-doos-1240-g-408615",
-   "categorie": "soepen",
-   "afdeling": "Sauzen, soepen, conserven, smaakmakers",
-   "van": "2026-12-09",
-   "tot": "2026-12-15"
-  },
-  {
    "id": "92f65d453ae5",
    "winkel": "aldi",
    "titel": "MAGGI Oven- of dagschotel",
@@ -5764,6 +5749,21 @@
    "tot": "2026-12-15"
   },
   {
+   "id": "9ff3d9571d08",
+   "winkel": "plus",
+   "titel": "PLUS Boerentrots Varkensfilletrollade gekruid",
+   "korting": "500 gram 4.99",
+   "prijs": 4.99,
+   "vanPrijs": "6.66 - 7.72",
+   "info": null,
+   "foto": "https://images.ctfassets.net/s0lodsnpsezb/4459_141_M/c2bc63e7fb34a53fa624d0bd70f50fb2/4459_141.png?w=240&h=240&fit=pad&fm=webp&q=85",
+   "link": "https://www.plus.nl/aanbiedingen/4459-141",
+   "categorie": "vlees",
+   "afdeling": "Vlees, kip",
+   "van": "2026-12-09",
+   "tot": "2026-12-15"
+  },
+  {
    "id": "fada49069457",
    "winkel": "plus",
    "titel": "PLUS Culinaire beenham",
@@ -5788,21 +5788,6 @@
    "info": null,
    "foto": "https://images.ctfassets.net/s0lodsnpsezb/4459_151_M/223162d1f4b203db12a411a3f3b15a49/4459_151.png?w=240&h=240&fit=pad&fm=webp&q=85",
    "link": "https://www.plus.nl/aanbiedingen/4459-151",
-   "categorie": "vlees",
-   "afdeling": "Vlees, kip",
-   "van": "2026-12-09",
-   "tot": "2026-12-15"
-  },
-  {
-   "id": "1f03fe938e86",
-   "winkel": "plus",
-   "titel": "PLUS Varkensfiletrollade gekruid",
-   "korting": "500 gram 4.99",
-   "prijs": 7.48,
-   "vanPrijs": "9.99",
-   "info": null,
-   "foto": "https://images.ctfassets.net/s0lodsnpsezb/797955_M/5497c77a4d24737cd42adf0037fe8acf/797955.png?w=240&h=240&fit=pad&fm=webp&q=85",
-   "link": "https://www.plus.nl/product/plus-varkensfiletrollade-gekruid-kg-750-g-797955",
    "categorie": "vlees",
    "afdeling": "Vlees, kip",
    "van": "2026-12-09",
@@ -6322,11 +6307,11 @@
    "id": "e877d5b80737",
    "winkel": "aldi",
    "titel": "MILSANI Zeezout- of knoflookboter",
-   "korting": "OP=OP",
+   "korting": "",
    "prijs": 0.99,
    "vanPrijs": null,
    "info": null,
-   "foto": "https://prd.an-pcm.com/dam/products/Nederland/Aanbiedingen/2026/WK51/Product_1203545_Main_CMS_6_nl_nl_zeezout_of_knoflookboter_CW01_2024.png?quality=95&format=webply&width=1440&height=1440&fit=bounds&canvas=1440%2C1440",
+   "foto": "https://prd.an-pcm.com/dam/products/Nederland/Producten/2026/WK50/Product_1203545_Main_CMS_6_nl_nl_zeezout_of_knoflookboter_CW01_2024.png?quality=95&format=webply&width=1440&height=1440&fit=bounds&canvas=1440%2C1440",
    "link": "https://www.aldi.nl/product/zeezout-of-knoflookboter-1203545.html",
    "categorie": "zuivel",
    "afdeling": "Een luxe kerst maar dan goedkoop",
