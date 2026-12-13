@@ -3,7 +3,7 @@ name: Aanbiedingen ophalen
 on:
   schedule:
     # Eén keer per dag, 's nachts rond 03:15 Nederlandse tijd (02:15 UTC).
-    # AH wordt niet hier opgehaald maar vanaf de Mac (zie map mac/).
+    # PrijsProfeet ververst elke nacht rond 01:00; daarna halen wij op.
     - cron: '15 2 * * *'
   workflow_dispatch: {}   # handmatig starten via het tabblad "Actions"
 
@@ -34,7 +34,7 @@ jobs:
         run: npm test
 
       - name: Aanbiedingen ophalen
-        run: npm run scrape -- lidl aldi plus
+        run: npm run scrape
 
       - name: Foutinformatie bewaren
         if: always()
