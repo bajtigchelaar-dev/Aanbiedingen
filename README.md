@@ -12,21 +12,19 @@ Alle supermarktaanbiedingen op één plek, ingedeeld in categorieën zoals op de
 ## Hoe het werkt
 
 ```
-GitHub Actions (2× per dag)
-  └─ scraper/scrape.mjs    opent de aanbiedingenpagina's in een browser (Playwright)
-       ├─ extractors/*.js  leest de aanbiedingen uit de pagina
-       ├─ normalize.mjs    zet alles om naar één formaat + datums
-       └─ categories.mjs   deelt in naar AH-categorieën
+GitHub Actions (elke nacht)
+  └─ scraper/scrape.mjs
+       ├─ prijsprofeet.mjs  AH, Jumbo, Lidl, Aldi, DekaMarkt via de PrijsProfeet API (gratis, zonder key)
+       ├─ extractors/plus.js PLUS van plus.nl (de API geeft bij PLUS geen kortingstekst)
+       └─ categories.mjs    deelt in naar AH-categorieën en laat non-food weg
   └─ docs/data/aanbiedingen.json
 GitHub Pages
-  └─ docs/index.html       de website die je vriendin gebruikt
+  └─ docs/index.html        de website
 ```
 
-De aanbiedingen worden elke dag om ±06:15 en ±18:15 opgehaald. Zo staan de nieuwe aanbiedingen
-van AH, Lidl en Aldi (maandag) en PLUS (woensdag) er altijd op tijd in, zodra de winkels ze online zetten.
-AH zet de Bonus van volgende week meestal vanaf het weekend online; Aldi heeft een aparte pagina
-*Aanbiedingen volgende week*; Lidl toont acties "vanaf maandag" een paar dagen van tevoren.
-PLUS laat de nieuwe folder pas op woensdag op de website zien.
+**Voorwaarde PrijsProfeet:** bij gratis gebruik moet op elke pagina met hun data zichtbaar
+"PrijsProfeet" met een link staan. Dat staat onderaan de website en in Mijn lijst. Haal dat niet weg.
+Zie <https://github.com/PrijsProfeet/supermarkt-api> voor de API en de voorwaarden.
 
 ## Installeren (eenmalig, ±15 minuten)
 
@@ -46,29 +44,6 @@ PLUS laat de nieuwe folder pas op woensdag op de website zien.
    Zet hem op de telefoon via *Delen → Zet op beginscherm* (iPhone) of *⋮ → Toevoegen aan startscherm* (Android).
 
 Tot de eerste run klaar is, toont de website een voorbeeld met een deel van de echte aanbiedingen van week 50.
-
-## AH ophalen vanaf de Mac
-
-AH blokkeert verkeer uit datacenters, dus ook dat van GitHub. Daarom haalt GitHub 's nachts alleen
-Lidl, Aldi en PLUS op, en haalt je Mac elke ochtend (07:10, of zodra de Mac daarna aangaat) de AH-aanbiedingen op
-via je eigen internetverbinding. Die komen in `docs/data/ah.json` en de website voegt ze samen.
-
-Eenmalig instellen:
-
-1. Installeer Node.js (LTS) via <https://nodejs.org>.
-2. Maak op GitHub een token: *Settings → Developer settings → Personal access tokens → Fine-grained tokens →
-   Generate new token*. Kies bij *Repository access* alleen **Aanbiedingen**, en geef bij *Permissions →
-   Contents* **Read and write**. Kopieer het token.
-3. Open **Terminal** en plak:
-
-   ```bash
-   bash -c "$(curl -fsSL https://raw.githubusercontent.com/bajtigchelaar-dev/Aanbiedingen/main/mac/installeer.sh)"
-   ```
-
-   Plak het token als erom gevraagd wordt. Het wordt in de sleutelhanger van macOS bewaard.
-
-Logboek: `~/Aanbiedingen/ah.log`. Handmatig ophalen: `bash ~/Aanbiedingen/mac/ah-ophalen.sh --nu`.
-Stoppen: `launchctl bootout gui/$(id -u)/nl.aanbiedingen.ah`.
 
 ## Als een winkel niet lukt
 
