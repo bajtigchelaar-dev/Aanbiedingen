@@ -13,7 +13,7 @@
   :root {
     --bg: #f4f5f7; --card: #fff; --ink: #1d2733; --muted: #66717d; --line: #e3e6ea;
     --accent: #00478f; --accent-soft: #e5eef8; --deal: #ff7a00; --heart: #e2264d;
-    --ah: #00a0e2; --lidl: #0050aa; --aldi: #1c2d6b; --plus: #2b9348;
+    --ah: #00a0e2; --lidl: #0050aa; --aldi: #1c2d6b; --plus: #2b9348; --jumbo: #ffc800; --deka: #d71920;
     --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
   }
   * { box-sizing: border-box; }
@@ -33,6 +33,7 @@
     background: #fff; color: var(--ink); outline: none; }
   .search input:focus { box-shadow: 0 0 0 3px rgba(255,255,255,.45); }
   .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search input::-webkit-search-cancel-button { display: none; }
   .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none;
     width: 30px; height: 30px; border-radius: 50%; color: var(--muted); display: none; }
   .search.has-text .clear { display: block; }
@@ -111,7 +112,15 @@
   .notice { max-width: 1280px; margin: 12px auto 0; padding: 0 16px; }
   .notice div { background: #fff7e6; border: 1px solid #f5d48a; color: #7a5300; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
 
-  footer { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 8px 16px calc(40px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+  footer .status { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 0; }
+  footer .disclaimer { font-size: 12px; line-height: 1.5; max-width: 90ch; }
+  footer .disclaimer p { margin: 0 0 6px; }
+  footer a { color: var(--accent); }
+  .drawer .credit { font-size: 12px; color: var(--muted); margin: 12px 4px 0; }
+  .drawer .credit a { color: var(--accent); }
+  .dish .offer a { color: inherit; text-decoration: none; }
+  .dish .offer a:hover { color: var(--accent); text-decoration: underline; }
   footer .st { display: inline-flex; gap: 5px; align-items: center; }
   footer .bad { color: #b42318; font-weight: 600; }
 
@@ -203,7 +212,7 @@
 <body>
 <header>
   <div class="bar">
-    <div class="brand">Aanbiedingen<small>AH · Lidl · Aldi · PLUS</small></div>
+    <div class="brand">Aanbiedingen<small>AH · Jumbo · Lidl · Aldi · PLUS · DekaMarkt</small></div>
     <div class="search" id="searchWrap">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="search" type="search" placeholder="Zoek product, merk…" autocomplete="off" aria-label="Zoek in aanbiedingen">
@@ -236,7 +245,13 @@
   <main id="main"></main>
 </div>
 
-<footer id="footer"></footer>
+<footer>
+  <div class="status" id="footer"></div>
+  <div class="disclaimer">
+    <p><b>Bron:</b> aanbiedingen via <a href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">PrijsProfeet</a> (Albert Heijn, Jumbo, Aldi, DekaMarkt, en Lidl voor volgende week); Lidl en PLUS voor deze week van lidl.nl en plus.nl.</p>
+    <p>Prijzen, kortingen en looptijden kunnen afwijken of per filiaal verschillen. Controleer de aanbieding altijd bij de supermarkt zelf via “Bekijk”. Deze site is een persoonlijk overzicht en is niet verbonden aan of goedgekeurd door de genoemde supermarkten. Foto’s en productnamen zijn van de betreffende supermarkten.</p>
+  </div>
+</footer>
 
 <div class="drawer-bg" id="drawerBg"></div>
 <aside class="drawer" id="drawer" aria-label="Mijn lijst">
@@ -251,10 +266,12 @@
 (() => {
   // ---------- instellingen ----------
   const STORES = {
-    ah:   { naam: 'Albert Heijn', kort: 'AH',   kleur: 'var(--ah)' },
-    lidl: { naam: 'Lidl',         kort: 'Lidl', kleur: 'var(--lidl)' },
-    aldi: { naam: 'Aldi',         kort: 'Aldi', kleur: 'var(--aldi)' },
-    plus: { naam: 'PLUS',         kort: 'PLUS', kleur: 'var(--plus)' },
+    ah:        { naam: 'Albert Heijn', kort: 'AH',    kleur: 'var(--ah)' },
+    jumbo:     { naam: 'Jumbo',        kort: 'Jumbo', kleur: 'var(--jumbo)', tekst: '#1d1d1b' },
+    lidl:      { naam: 'Lidl',         kort: 'Lidl',  kleur: 'var(--lidl)' },
+    aldi:      { naam: 'Aldi',         kort: 'Aldi',  kleur: 'var(--aldi)' },
+    plus:      { naam: 'PLUS',         kort: 'PLUS',  kleur: 'var(--plus)' },
+    dekamarkt: { naam: 'DekaMarkt',    kort: 'DekaMarkt', kleur: 'var(--deka)' },
   };
   const PER_SECTION = 8; // kaarten per categorie in het overzicht "Alle aanbiedingen"
 
@@ -287,7 +304,7 @@
   const state = {
     data: null,
     mode: store.get('aanb.mode', 'now'),
-    stores: store.get('aanb.stores', Object.keys(STORES)),
+    stores: store.get('aanb.stores.v2', Object.keys(STORES)),
     cat: 'alle',
     view: store.get('aanb.view', 'aanbiedingen'),
     diet: store.get('aanb.diet', 'alles'),
@@ -311,15 +328,8 @@
     };
     const main = (await get('data/aanbiedingen.json')) || (await get('data/voorbeeld.json'));
     if (!main) throw new Error('Geen data gevonden');
-    // AH wordt apart opgehaald (vanaf de Mac) en staat in ah.json: samenvoegen.
-    const extra = await get('data/ah.json');
-    if (extra && extra.offers?.length) {
-      const stores = new Set(extra.offers.map((o) => o.winkel));
-      main.offers = [...main.offers.filter((o) => !stores.has(o.winkel)), ...extra.offers];
-      main.status = { ...(main.status || {}), ...(extra.status || {}) };
-      if (extra.bijgewerkt > main.bijgewerkt) main.bijgewerkt = extra.bijgewerkt;
-      delete main.voorbeeld;
-    }
+    // Alleen winkels die deze site kent
+    main.offers = (main.offers || []).filter((o) => STORES[o.winkel]);
     return main;
   }
 
@@ -331,7 +341,7 @@
       state.stores.includes(o.winkel) &&
       overlaps(o, win) &&
       (ignoreCat || state.cat === 'alle' || o.categorie === state.cat) &&
-      (ignoreQ || !words.length || words.every((w) => fold(`${o.titel} ${o.korting} ${o.info || ''} ${STORES[o.winkel].naam}`).includes(w)))
+      (ignoreQ || !words.length || words.every((w) => fold(`${o.titel} ${o.korting} ${o.info || ''} ${o.zoek || ''} ${STORES[o.winkel].naam}`).includes(w)))
     );
   }
 
@@ -359,7 +369,7 @@
     return `<article class="card">
       <div class="img">
         ${o.foto ? `<img src="${esc(o.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'${icon}'}))">` : `<span class="noimg">${icon}</span>`}
-        <span class="tag ${o.winkel}" style="background:${s.kleur}">${s.kort}</span>
+        <span class="tag ${o.winkel}" style="background:${s.kleur};color:${s.tekst || '#fff'}">${s.kort}</span>
         <button class="heart" data-fav="${o.id}" aria-pressed="${fav}" aria-label="${fav ? 'Verwijder uit' : 'Zet op'} mijn lijst">${heartSvg()}</button>
         ${dealChips(o)}
       </div>
@@ -367,7 +377,7 @@
         <div class="title">${esc(o.titel)}</div>
         ${o.info ? `<div class="info">${esc(o.info)}</div>` : ''}
         <div class="price">${o.prijs != null ? `<span class="now">€ ${money(o.prijs)}</span>` : ''}${o.vanPrijs ? `<span class="old">${esc(o.vanPrijs)}</span>` : ''}</div>
-        <div class="meta"><span>${periodLine(o)}</span>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">Bekijk ↗</a>` : ''}</div>
+        <div class="meta"><span>${periodLine(o)}</span>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener" title="Bekijk bij ${esc(s.naam)}">${/folder/i.test(o.link) ? 'Folder' : 'Bekijk'} ↗</a>` : ''}</div>
       </div>
     </article>`;
   }
@@ -389,7 +399,7 @@
   }
 
   function sortOffers(list) {
-    const order = { ah: 0, lidl: 1, aldi: 2, plus: 3 };
+    const order = { ah: 0, jumbo: 1, lidl: 2, aldi: 3, plus: 4, dekamarkt: 5 };
     return list.slice().sort((a, b) =>
       (a.van > TODAY) - (b.van > TODAY) || order[a.winkel] - order[b.winkel] || a.titel.localeCompare(b.titel, 'nl'));
   }
@@ -604,7 +614,7 @@
         const s = STORES[o.winkel];
         const more = offers.length > 1 ? `<span class="also">+${offers.length - 1} andere</span>` : '';
         return `<li class="${k === d.eiwit ? 'main' : ''}"><span class="ing">${esc(ING[k][0])}</span>
-          <span class="offer"><span class="tag-s" style="background:${s.kleur}">${s.kort}</span>${esc(o.titel)}${o.korting ? ` · <b>${esc(o.korting)}</b>` : ''} ${more}</span>
+          <span class="offer"><span class="tag-s" style="background:${s.kleur};color:${s.tekst || '#fff'}">${s.kort}</span>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.titel)} ↗</a>` : esc(o.titel)}${o.korting ? ` · <b>${esc(o.korting)}</b>` : ''} ${more}</span>
           <button class="heart mini" data-fav="${o.id}" data-dish="${esc(d.naam)}" aria-pressed="${(state.favFor[o.id] || []).includes(d.naam)}" aria-label="Op mijn lijst voor dit gerecht">${heartSvg()}</button></li>`;
       }).join('');
       const [cls, txt] = label(d.score);
@@ -661,13 +671,13 @@
     for (const [id, s] of Object.entries(STORES)) {
       const st = d.status?.[id];
       if (!st) parts.push(`<span class="st">${s.kort}: nog geen data</span>`);
-      else if (st.ok) parts.push(`<span class="st">${s.kort}: ✓ ${st.aantal}</span>`);
+      else if (st.ok) parts.push(`<span class="st" title="Bron: ${esc(st.bron || '')}">${s.kort}: ✓ ${st.aantal}${/reserve/.test(st.bron || '') ? ' (reserve)' : ''}</span>`);
       else parts.push(`<span class="st bad" title="${esc(st.fout)}">${s.kort}: ⚠ ophalen mislukt</span>`);
     }
     $('footer').innerHTML = parts.join('');
     if (d.voorbeeld) {
       $('notice').hidden = false;
-      $('notice').firstElementChild.textContent = 'Dit is een voorbeeld met een deel van de echte aanbiedingen van AH en PLUS (week 50). Zodra de automatische update draait, staan hier alle aanbiedingen van alle vier de winkels.';
+      $('notice').firstElementChild.textContent = 'Dit is een voorbeeld met oudere aanbiedingen. Zodra de automatische update draait, staan hier de actuele aanbiedingen van alle winkels.';
     }
   }
 
@@ -696,9 +706,9 @@
           <button class="rm" data-fav="${o.id}" aria-label="Verwijderen">✕</button>
         </div>`;
       }).join('');
-      return `<div class="shop"><h3 style="background:${s.kleur}"><span>${s.naam}</span><span>${byStore[id].length}</span></h3>${rows}</div>`;
+      return `<div class="shop"><h3 style="background:${s.kleur};color:${s.tekst || '#fff'}"><span>${s.naam}</span><span>${byStore[id].length}</span></h3>${rows}</div>`;
     }).join('');
-    $('listContent').innerHTML = html + `<div class="list-actions"><button id="clearDone">Afgevinkte verwijderen</button><button id="clearExpired">Verlopen verwijderen</button></div>`;
+    $('listContent').innerHTML = html + `<p class="credit">Aanbiedingen via <a href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">PrijsProfeet</a>, lidl.nl en plus.nl. Controleer prijzen bij de supermarkt.</p><div class="list-actions"><button id="clearDone">Afgevinkte verwijderen</button><button id="clearExpired">Verlopen verwijderen</button></div>`;
   }
 
   function renderAll() {
@@ -758,7 +768,7 @@
       const id = t.dataset.store;
       state.stores = state.stores.includes(id) ? state.stores.filter((x) => x !== id) : [...state.stores, id];
       if (!state.stores.length) state.stores = [id];
-      store.set('aanb.stores', state.stores);
+      store.set('aanb.stores.v2', state.stores);
       return renderAll();
     }
     if (t.matches('nav.cats button')) {
