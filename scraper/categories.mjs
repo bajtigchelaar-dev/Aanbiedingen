@@ -86,6 +86,7 @@ const SECTION_RULES = [
   [/^frisdrank/, 'frisdrank'],
   [/^bier|^wijn|^gall & gall|veel bieren/, 'alcohol'],
   [/^drogisterij|^gezondheid|^etos/, 'drogisterij|huishouden'],
+  [/^huishouden en dieren/, 'huishouden|huisdier'],
   [/^huishouden/, 'huishouden'],
   [/^baby/, 'baby'],
   [/^huisdier/, 'huisdier'],

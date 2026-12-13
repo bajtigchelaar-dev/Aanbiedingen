@@ -1,35 +1,31 @@
-// Haalt de aanbiedingen op van AH, Lidl, Aldi en PLUS en schrijft docs/data/aanbiedingen.json.
+// Haalt de aanbiedingen op en schrijft docs/data/aanbiedingen.json.
+//   AH, Aldi, Jumbo en DekaMarkt: via de PrijsProfeet API (zie prijsprofeet.mjs).
+//   Lidl en PLUS: van hun eigen website, met PrijsProfeet als aanvulling (volgende week) en vangnet.
 // Gebruik:  node scraper/scrape.mjs            (alle winkels)
-//           node scraper/scrape.mjs ah lidl    (alleen deze winkels)
-//           HEADFUL=1 node scraper/scrape.mjs  (browser zichtbaar, handig bij problemen)
-import { chromium } from 'playwright';
+//           node scraper/scrape.mjs ah plus    (alleen deze winkels)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { normalize } from './normalize.mjs';
 import { CATEGORIES } from './categories.mjs';
+import { RETAILERS, fetchRetailer, normalizePP } from './prijsprofeet.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(here, '..', 'docs', 'data');
-// OUT_NAME=ah schrijft naar docs/data/ah.json (gebruikt door de Mac voor AH).
-const OUT_FILE = path.join(OUT_DIR, `${process.env.OUT_NAME || 'aanbiedingen'}.json`);
+const OUT_FILE = path.join(OUT_DIR, 'aanbiedingen.json');
 const DEBUG_DIR = path.join(here, '..', 'debug');
 const extractor = (name) => readFile(path.join(here, 'extractors', `${name}.js`), 'utf8');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// ISO-weeknummer, nodig voor AH (?week=51)
-function isoWeek(d) {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
-}
-function nextMonday(d = new Date()) {
-  const n = new Date(d);
-  n.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
-  return n;
-}
+// Welke bron per winkel
+// - Alleen PrijsProfeet:            AH, Aldi, Jumbo, DekaMarkt
+// - Eigen website + PrijsProfeet:   Lidl en PLUS. De website levert deze week (met foto's, links en kortingstekst);
+//   PrijsProfeet vult volgende week aan (Lidl) en neemt het over als de website-scraper faalt (vangnet).
+const ALL = ['ah', 'jumbo', 'lidl', 'aldi', 'plus', 'dekamarkt'];
+const SITE = ['lidl', 'plus'];
+const MIN_SITE = { lidl: 15, plus: 40 }; // minder dan dit = scraper werkt niet goed, gebruik het vangnet
+
+// ---------- PLUS via de website (Playwright) ----------
 
 async function dismissCookies(page) {
   // Kies waar mogelijk de privacyvriendelijke optie.
@@ -97,51 +93,19 @@ async function open(page, url) {
   await dismissCookies(page);
 }
 
-// ---------- per supermarkt ----------
 
-const CARD = '[data-testid="product-card-link-container"]';
-
-/** Herkent een blokkadepagina van de beveiliging en stopt dan met een duidelijke melding (geen omweg). */
-async function assertNotBlocked(page, name) {
-  const text = await page.evaluate(() => document.body?.innerText.slice(0, 2000) || '');
-  if (/verzoek is geblokkeerd|access denied|request (was )?blocked|referentienummer/i.test(text)) {
-    throw new Error(`${name} blokkeert deze verbinding (beveiligingspagina). Haal ${name} op vanaf een thuisverbinding.`);
-  }
-}
-
-async function scrapeAH(page) {
-  const js = await extractor('ah');
-  const out = [];
-  await open(page, 'https://www.ah.nl/bonus');
-  await assertNotBlocked(page, 'AH');
-  await page.waitForSelector(CARD, { timeout: 15000 }).catch(() => {});
-  await scrollAll(page, CARD, { maxRounds: 30 });
-  const current = await page.evaluate(js);
-  out.push(...current);
-
-  // Volgende week: AH zet die meestal vanaf vrijdag/zaterdag online.
-  const wk = isoWeek(nextMonday());
-  await sleep(4000); // rustig aan: even wachten voor de volgende pagina
-  await open(page, `https://www.ah.nl/bonus?week=${wk}`);
-  if (page.url().includes(`week=${wk}`)) {
-    await page.waitForSelector(CARD, { timeout: 15000 }).catch(() => {});
-    await scrollAll(page, CARD, { maxRounds: 30 });
-    const next = await page.evaluate(js);
-    if (next.length && next[0].periodText !== current[0]?.periodText) out.push(...next);
-  }
-  return out;
+async function scrapePlus(page) {
+  const js = await extractor('plus');
+  await open(page, 'https://www.plus.nl/aanbiedingen');
+  await scrollAll(page, '.plp-item-wrapper', { maxRounds: 100 });
+  return page.evaluate(js);
 }
 
 async function scrapeLidl(page) {
   const js = await extractor('lidl');
-  // De levensmiddelen-aanbiedingen staan allemaal op deze pagina. De "vanaf …"-pagina's in het menu
-  // zijn non-food (speelgoed, huishouden, wintersport) en slaan we over.
   await open(page, 'https://www.lidl.nl/c/aanbiedingen/a10008785');
   const tiles = '.product-grid-box';
-  // Lidl tekent de producttegels pas als ze in beeld komen. Daarom: bovenaan beginnen en
-  // rustig naar beneden scrollen (een sprong naar onderen slaat de tussenliggende tegels over).
-  const count = () => page.locator(tiles).count();
-  console.log(`  Lidl: ${await count()} producten bij openen`);
+  // Lidl tekent de tegels pas als ze in beeld komen: bovenaan beginnen en rustig naar beneden scrollen.
   await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(500);
   let stable = 0;
@@ -152,105 +116,134 @@ async function scrapeLidl(page) {
       return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 50;
     });
     await sleep(700);
-    const n = await count();
+    const n = await page.locator(tiles).count();
     stable = atBottom && n === last ? stable + 1 : 0;
     last = n;
   }
-  console.log(`  Lidl: ${await page.locator(tiles).count()} producten op de pagina`);
-  await mkdir(DEBUG_DIR, { recursive: true }).catch(() => {});
-  await page.screenshot({ path: path.join(DEBUG_DIR, 'lidl.png') }).catch(() => {});
+  console.log(`  Lidl-website: ${last} producten op de pagina`);
   return page.evaluate(js);
 }
 
-async function scrapeAldi(page) {
-  const js = await extractor('aldi');
-  const out = [];
-  for (const url of ['https://www.aldi.nl/aanbiedingen.html', 'https://www.aldi.nl/aanbiedingen-volgende-week.html']) {
-    try {
-      await open(page, url);
-      await scrollAll(page, '.product-tile', { maxRounds: 40 });
-      out.push(...(await page.evaluate(js)));
-    } catch (e) {
-      console.warn(`  Aldi ${url}: ${e.message}`);
-    }
+const SITE_SCRAPERS = { lidl: scrapeLidl, plus: scrapePlus };
+
+async function scrapeSite(stores, todayDate) {
+  const results = {};
+  if (!stores.length) return results;
+  let browser;
+  try {
+    const { chromium } = await import('playwright');
+    browser = await chromium.launch({ headless: !process.env.HEADFUL });
+  } catch (e) {
+    for (const s of stores) results[s] = new Error(`browser start niet: ${e.message}`);
+    return results;
   }
-  return out;
-}
-
-async function scrapePlus(page) {
-  const js = await extractor('plus');
-  await open(page, 'https://www.plus.nl/aanbiedingen');
-  await scrollAll(page, '.plp-item-wrapper', { maxRounds: 100 });
-  return page.evaluate(js);
-}
-
-const STORES = { ah: scrapeAH, lidl: scrapeLidl, aldi: scrapeAldi, plus: scrapePlus };
-
-// ---------- hoofdprogramma ----------
-
-async function main() {
-  const wanted = process.argv.slice(2).filter((s) => s in STORES);
-  const stores = wanted.length ? wanted : Object.keys(STORES);
-  const today = new Date();
-  const todayIso = today.toISOString().slice(0, 10);
-
-  let previous = { offers: [], status: {} };
-  try { previous = JSON.parse(await readFile(OUT_FILE, 'utf8')); } catch {}
-
-  // BROWSER_CHANNEL=chrome gebruikt de Google Chrome die al op de computer staat.
-  const browser = await chromium.launch({ headless: !process.env.HEADFUL, channel: process.env.BROWSER_CHANNEL || undefined });
-  const context = await browser.newContext({
-    locale: 'nl-NL',
-    timezoneId: 'Europe/Amsterdam',
-    viewport: { width: 1366, height: 900 },
-  });
-
-  const fresh = {};
-  const status = { ...(previous.status || {}) };
+  const context = await browser.newContext({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam', viewport: { width: 1366, height: 900 } });
   for (const store of stores) {
     const page = await context.newPage();
-    const t0 = Date.now();
     try {
-      console.log(`→ ${store}…`);
-      const raw = await STORES[store](page);
-      // Non-food (kleding, gereedschap, bloemen, enz.) laten we weg.
-      const all = normalize(store, raw, today);
-      const unknown = all.filter((o) => o.categorie === 'overig');
-      if (unknown.length) console.log(`  Niet in te delen (weggelaten): ${unknown.map((o) => o.titel).join('; ')}`);
-      const offers = all.filter((o) => o.categorie !== 'nonfood' && o.categorie !== 'overig');
-      if (!offers.length) throw new Error('0 aanbiedingen gevonden (is de website veranderd?)');
-      fresh[store] = offers;
-      status[store] = { ok: true, aantal: offers.length, tijd: new Date().toISOString(), sec: Math.round((Date.now() - t0) / 1000) };
-      console.log(`  ✓ ${offers.length} aanbiedingen`);
+      const raw = await SITE_SCRAPERS[store](page);
+      results[store] = normalize(store, raw, todayDate);
     } catch (e) {
-      status[store] = { ...(status[store] || {}), ok: false, fout: String(e.message || e).slice(0, 300), poging: new Date().toISOString() };
-      console.warn(`  ✗ ${store}: ${e.message}`);
-      // Leg vast wat de browser te zien kreeg, zodat we kunnen zien wat er misging.
+      results[store] = e;
       try {
         await mkdir(DEBUG_DIR, { recursive: true });
-        await page.screenshot({ path: path.join(DEBUG_DIR, `${store}.png`), fullPage: false });
-        const info = await page.evaluate(() => ({ titel: document.title, url: location.href, tekst: document.body?.innerText.slice(0, 1500) }));
-        await writeFile(path.join(DEBUG_DIR, `${store}.txt`), JSON.stringify(info, null, 2));
-        console.warn(`    pagina: "${info.titel}" (${info.url})`);
-        console.warn(`    tekst: ${info.tekst.replace(/\s+/g, ' ').slice(0, 400)}`);
+        await page.screenshot({ path: path.join(DEBUG_DIR, `${store}.png`) });
       } catch {}
     } finally {
       await page.close();
     }
   }
   await browser.close();
+  return results;
+}
 
-  // Combineer: nieuwe data per winkel vervangt de oude; winkels die mislukten houden hun vorige data.
-  // Verlopen aanbiedingen (tot < vandaag) gaan eruit.
-  const kept = (previous.offers || []).filter((o) => !(o.winkel in fresh) && o.categorie !== 'nonfood');
-  const all = [...kept, ...Object.values(fresh).flat()]
+// ---------- hoofdprogramma ----------
+
+async function main() {
+  const args = process.argv.slice(2);
+  const stores = args.length ? args.filter((s) => ALL.includes(s)) : ALL;
+  const today = new Date();
+  const todayIso = today.toISOString().slice(0, 10);
+
+  let previous = { offers: [], status: {} };
+  try { previous = JSON.parse(await readFile(OUT_FILE, 'utf8')); } catch {}
+
+  const fresh = {};
+  const status = { ...(previous.status || {}) };
+  const clean = (store, offers) => {
+    const unknown = offers.filter((o) => o.categorie === 'overig');
+    if (unknown.length) console.log(`  ${store}: niet in te delen (weggelaten): ${unknown.slice(0, 30).map((o) => o.titel).join('; ')}`);
+    return offers.filter((o) => o.categorie !== 'nonfood' && o.categorie !== 'overig');
+  };
+
+  // 1. PrijsProfeet voor alle winkels (ook Lidl en PLUS, als aanvulling en vangnet)
+  const api = {};
+  for (const store of stores) {
+    try {
+      console.log(`→ ${store}: PrijsProfeet…`);
+      api[store] = clean(store, normalizePP(store, await fetchRetailer(RETAILERS[store]), todayIso));
+      console.log(`  ${api[store].length} aanbiedingen`);
+    } catch (e) {
+      api[store] = e;
+      console.warn(`  ✗ PrijsProfeet ${store}: ${e.message}`);
+    }
+    await sleep(2200);
+  }
+
+  // 2. Eigen websites voor Lidl en PLUS
+  const siteStores = stores.filter((s) => SITE.includes(s));
+  if (siteStores.length) console.log(`→ websites: ${siteStores.join(', ')}…`);
+  const site = await scrapeSite(siteStores, today);
+
+  // 3. Per winkel de beste combinatie kiezen
+  for (const store of stores) {
+    const fromApi = api[store] instanceof Error ? null : api[store];
+    let fromSite = null;
+    if (SITE.includes(store)) {
+      if (site[store] instanceof Error) console.warn(`  ✗ ${store}-website: ${site[store].message}`);
+      else if (site[store]) fromSite = clean(store, site[store]);
+      if (fromSite && fromSite.length < MIN_SITE[store]) {
+        console.warn(`  ${store}-website gaf maar ${fromSite.length} aanbiedingen: vangnet gebruiken`);
+        fromSite = null;
+      }
+    }
+    let offers;
+    let bron;
+    if (fromSite) {
+      // Website voor deze week; uit PrijsProfeet alleen wat later begint (volgende week).
+      const later = (fromApi || []).filter((o) => o.van && o.van > todayIso);
+      offers = [...fromSite, ...later];
+      bron = later.length ? 'website + PrijsProfeet' : 'website';
+    } else if (fromApi && fromApi.length) {
+      offers = fromApi;
+      bron = SITE.includes(store) ? 'PrijsProfeet (reserve)' : 'PrijsProfeet';
+    }
+    if (offers?.length) {
+      fresh[store] = offers;
+      status[store] = { ok: true, aantal: offers.length, bron, tijd: new Date().toISOString() };
+      console.log(`  ✓ ${store}: ${offers.length} aanbiedingen (${bron})`);
+    } else {
+      const fout = (api[store] instanceof Error && api[store].message) || (site[store] instanceof Error && site[store].message) || '0 aanbiedingen gevonden';
+      status[store] = { ...(status[store] || {}), ok: false, fout: String(fout).slice(0, 300), poging: new Date().toISOString() };
+      console.warn(`  ✗ ${store}: ${fout}`);
+    }
+  }
+
+  // Nieuwe data per winkel vervangt de oude; winkels die mislukten houden hun vorige data. Verlopen acties gaan eruit.
+  const kept = (previous.offers || []).filter((o) => !(o.winkel in fresh) && ALL.includes(o.winkel));
+  const offers = [...kept, ...Object.values(fresh).flat()]
     .filter((o) => !o.tot || o.tot >= todayIso)
     .sort((a, b) => a.categorie.localeCompare(b.categorie) || a.titel.localeCompare(b.titel));
 
   await mkdir(OUT_DIR, { recursive: true });
-  await writeFile(OUT_FILE, JSON.stringify({ bijgewerkt: new Date().toISOString(), categorieen: CATEGORIES.filter((c) => c.id !== 'nonfood'), status, offers: all }, null, 1));
-  console.log(`Klaar: ${all.length} aanbiedingen → ${path.relative(process.cwd(), OUT_FILE)}`);
-
+  await writeFile(OUT_FILE, JSON.stringify({
+    bijgewerkt: new Date().toISOString(),
+    bron: 'PrijsProfeet, lidl.nl en plus.nl',
+    categorieen: CATEGORIES.filter((c) => c.id !== 'nonfood'),
+    status: Object.fromEntries(Object.entries(status).filter(([k]) => ALL.includes(k))),
+    offers,
+  }));
+  console.log(`Klaar: ${offers.length} aanbiedingen → ${path.relative(process.cwd(), OUT_FILE)}`);
   if (!Object.keys(fresh).length) process.exitCode = 1;
 }
 
