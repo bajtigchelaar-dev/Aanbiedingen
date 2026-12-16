@@ -137,6 +137,19 @@ function dealText(p) {
  * Zet PrijsProfeet-producten om naar onze aanbiedingen.
  * Varianten van dezelfde actie (zelfde promo_group_id en startdatum) worden één kaart, net als op de AH-site.
  */
+// Eén product binnen een actie, voor het venster "welke producten horen erbij".
+function ppItem(p) {
+  const loyalty = p.loyalty_price && p.loyalty_price < p.price;
+  return {
+    titel: p.name,
+    info: p.quantity || null,
+    prijs: loyalty ? p.loyalty_price : p.price ?? null,
+    vanPrijs: loyalty ? euro(p.price) : p.original_price ? euro(p.original_price) : null,
+    foto: p.image_url || null,
+    link: p.product_url || null,
+  };
+}
+
 export function normalizePP(store, products, todayIso) {
   const keep = products.filter((p) =>
     !p.online_only &&
@@ -173,7 +186,10 @@ export function normalizePP(store, products, todayIso) {
       van: rep.valid_from || null,
       tot: rep.valid_until || null,
     };
-    if (n > 1) offer.zoek = list.map((p) => p.name).join(' | ').slice(0, 400);
+    if (n > 1) {
+      offer.zoek = list.map((p) => p.name).join(' | ').slice(0, 400);
+      offer.items = list.map(ppItem);
+    }
     out.push(offer);
   }
   return out;

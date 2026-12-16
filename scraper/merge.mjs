@@ -20,6 +20,21 @@ function familyOf(title) {
   return null;
 }
 
+// De losse producten achter een kaart (voor het venster bij het aanklikken).
+const MAX_ITEMS = 60;
+const itemsOf = (o) => o.items || [{ titel: o.titel, info: o.info || null, prijs: o.prijs ?? null, vanPrijs: o.vanPrijs || null, foto: o.foto || null, link: o.link || null }];
+function collectItems(list) {
+  const seen = new Set();
+  const out = [];
+  for (const it of list.flatMap(itemsOf)) {
+    const k = `${it.titel}|${it.info}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(it);
+  }
+  return out.sort((a, b) => a.titel.localeCompare(b.titel, 'nl')).slice(0, MAX_ITEMS);
+}
+
 const priceNum = (o) => (typeof o.prijs === 'number' ? o.prijs : Infinity);
 const countOf = (o) => {
   const m = (o.info || '').match(/keuze uit (\d+)/);
@@ -57,6 +72,7 @@ export function mergeFamilies(offers) {
       prijs: Math.min(...list.map(priceNum)) === Infinity ? rep.prijs : Math.min(...list.map(priceNum)),
       info: [size, `keuze uit ${n} producten`].filter(Boolean).join(' · '),
       zoek: list.map((o) => [o.titel, o.zoek].filter(Boolean).join(' | ')).join(' | ').slice(0, 600),
+      items: collectItems(list),
     });
   }
   return out;
@@ -94,6 +110,7 @@ export function mergeDeals(offers) {
       prijs: Math.min(...list.map(priceNum)) === Infinity ? rep.prijs : Math.min(...list.map(priceNum)),
       info: `keuze uit ${n} producten`,
       zoek: list.map((o) => [o.titel, o.zoek].filter(Boolean).join(' | ')).join(' | ').slice(0, 600),
+      items: collectItems(list),
     });
   }
   return out;
@@ -173,6 +190,7 @@ export function mergeSimilar(offers) {
       titel,
       info: [sizeLabel(list), `keuze uit ${n} producten`].filter(Boolean).join(' · '),
       zoek: list.map((o) => [o.titel, o.zoek].filter(Boolean).join(' | ')).join(' | ').slice(0, 600),
+      items: collectItems(list),
     });
   }
   return out;
