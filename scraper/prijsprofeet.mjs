@@ -2,7 +2,7 @@
 // Gratis, zonder key; voorwaarde: zichtbare bronvermelding op de website (staat in de footer).
 // Limiet zonder key: 30 verzoeken per minuut op de lijst-endpoints, dus we wachten ruim 2 s per pagina.
 import { createHash } from 'node:crypto';
-import { categorize, byKeyword } from './categories.mjs';
+import { categorize, byKeyword, override, headOverride } from './categories.mjs';
 
 const BASE = 'https://www.prijsprofeet.nl/api/v1';
 const UA = 'Aanbiedingen/1.0 (+https://bajtigchelaar-dev.github.io/Aanbiedingen/)';
@@ -77,6 +77,8 @@ const NONFOOD_SECTION = /(non-food|hema|koken, tafelen|vrije tijd|speelgoed|kled
 function categorizeProduct(store, p) {
   const name = p.name || '';
   if (byKeyword(name) === 'nonfood') return 'nonfood';
+  const ov = override(name);
+  if (ov) return ov;
   const section = (p.retailer_category || '').split('/')[0];
   if (NONFOOD_SECTION.test(p.retailer_category || '')) return 'nonfood';
   // 1. de afdeling van de winkel zelf (AH, Jumbo, DekaMarkt, PLUS geven die mee)
@@ -89,7 +91,9 @@ function categorizeProduct(store, p) {
   if (u) {
     const opts = u.split('|');
     const kw = byKeyword(name);
-    const cat = opts.includes(kw) ? kw : opts[0];
+    let cat = opts.includes(kw) ? kw : opts[0];
+    const ho = headOverride(name); // "Gyros met paprika" is vlees, ook al staat het bij groente
+    if (ho) cat = ho;
     if (cat === 'huisdier') return categorize({ store, title: name, section: 'huisdier' });
     return cat;
   }

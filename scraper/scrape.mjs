@@ -9,6 +9,7 @@ import path from 'node:path';
 import { normalize } from './normalize.mjs';
 import { CATEGORIES } from './categories.mjs';
 import { RETAILERS, fetchRetailer, normalizePP } from './prijsprofeet.mjs';
+import { mergeFamilies, mergeSimilar, mergeDeals } from './merge.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(here, '..', 'docs', 'data');
@@ -219,6 +220,7 @@ async function main() {
       bron = SITE.includes(store) ? 'PrijsProfeet (reserve)' : 'PrijsProfeet';
     }
     if (offers?.length) {
+      offers = mergeSimilar(mergeDeals(mergeFamilies(offers))); // losse shots, verspakketten en meerstuks-acties samenvoegen
       fresh[store] = offers;
       status[store] = { ok: true, aantal: offers.length, bron, tijd: new Date().toISOString() };
       console.log(`  ✓ ${store}: ${offers.length} aanbiedingen (${bron})`);
