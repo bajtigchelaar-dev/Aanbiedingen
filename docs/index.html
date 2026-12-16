@@ -409,7 +409,7 @@
   const ING = {
     // basis (gewicht 1)
     pasta: ['pasta', /\b(pasta|spaghetti|penne|macaroni|fusilli|tagliatelle|farfalle|rigatoni|linguine|tortellini|ravioli)/, ['pasta', 'maaltijden']],
-    lasagnebladen: ['lasagnebladen', /lasagne/, ['pasta', 'maaltijden']],
+    lasagnebladen: ['lasagnebladen', /lasagnebladen|lasagnevellen|lasagne bladen/, ['pasta', 'maaltijden']],
     gnocchi: ['gnocchi', /gnocchi/],
     rijst: ['rijst', /\b(rijst|basmati|risotto|zilvervlies)/, ['pasta']],
     noedels: ['noedels', /noedel|noodle|\bmie\b|mihoen/, ['pasta']],
@@ -548,10 +548,25 @@
     { n: 'Raclette-avond', s: 'Feest', i: ['raclettekaas', 'aardappel', 'champignons'], p: { vlees: ['spek'], vega: [['raclettekaas', 'kaas']] } },
   ];
 
+  // Kant-en-klare producten zijn geen ingrediënt: "maaltijdsalade met kikkererwten" is geen kikkererwten,
+  // "groenteshot spinazie" is geen spinazie. Alleen voor deze sleutels mag een kant-en-klaar product wel.
+  const READY = /salade|maaltijd|\bbowl|\bshots?\b|groenteshot|smoothie|\bsap\b|sappen|\bsoep|stamppot|ovenschotel|\bpizza|dip\b|dips\b|hummus|spread|chips|snack/;
+  const READY_OK = new Set(['soep', 'pizzadeeg', 'gourmet', 'raclettekaas']);
+  const NOT_INGREDIENT = new Set(['maaltijden', 'bakkerij', 'ontbijt', 'frisdrank', 'snoep', 'borrel', 'drogisterij', 'huishouden', 'huisdier', 'baby', 'alcohol', 'koffie']);
+  const INGREDIENT_IN_MEAL = new Set(['soep', 'gnocchi', 'lasagnebladen']); // verse pasta staat soms bij Maaltijden
+
   function ingredientOffers(pool) {
     const map = {};
     for (const [key, [, re, cats]] of Object.entries(ING)) {
-      map[key] = pool.filter((o) => (!cats || cats.includes(o.categorie)) && re.test(fold(o.titel)));
+      map[key] = pool.filter((o) => {
+        const t = fold(o.titel);
+        if (!re.test(t)) return false;
+        if (cats && !cats.includes(o.categorie)) return false;
+        if (!cats && NOT_INGREDIENT.has(o.categorie)) return false;
+        if (o.categorie === 'maaltijden' && !INGREDIENT_IN_MEAL.has(key)) return false;
+        if (!READY_OK.has(key) && READY.test(t)) return false;
+        return true;
+      });
     }
     for (const [key, keys] of Object.entries(ALIAS)) {
       // Alleen merkbrede acties ("Alle Vivera", "Alle De Vegetarische Slager") tellen ook voor een specifieke vervanger.
